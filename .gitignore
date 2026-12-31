@@ -28,9 +28,12 @@ BundleArtifacts/
 *.msixbundle
 *.msixupload
 
-# OS / Temp
+# OS / Temp / Local caches
 Thumbs.db
 Desktop.ini
 .DS_Store
 *.log
 *.tmp
+*.db
+*.db-wal
+*.db-shm
