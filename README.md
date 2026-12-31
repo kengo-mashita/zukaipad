@@ -1,83 +1,167 @@
+English | [日本語](README.ja.md)
+
 # ZukaiPad
 
-Windows 11 向けのローカルファーストな図解デスクトップアプリ（WinUI 3 / .NET 10）。
-キーボード主導でアーキテクチャ図・構成図を素早く描き、プレーンテキストを配置できます。
+[![CI](https://github.com/kengo-mashita/zukaipad/actions/workflows/ci.yml/badge.svg)](https://github.com/kengo-mashita/zukaipad/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![.NET 10 / WinUI 3](https://img.shields.io/badge/.NET_10-WinUI_3-512BD4)
+![Windows 11](https://img.shields.io/badge/Windows-11-0078D6)
 
-## ビルド・起動
+A local-first diagramming desktop app for Windows 11 built with **WinUI 3** and **.NET 10**.  
+Designed for engineers to sketch architecture diagrams and place plain-text annotations rapidly with keyboard-first controls.
+
+![ZukaiPad Dark Theme](docs/screenshot-dark.png)
+
+<details>
+<summary>Light Theme Screenshot</summary>
+
+![ZukaiPad Light Theme](docs/screenshot-light.png)
+
+</details>
+
+## Highlights
+
+- **Keyboard-first workflow**: Single-key tool switching (`V`, `R`, `D`, `G`, `A`, `L`, `T`), quick color switching (`1`–`6`), font sizing (`[` / `]`), undo/redo (`Ctrl+Z` / `Ctrl+Y`), and instant text editing (`Enter` / `F2`).
+- **Safe text input**: While editing inside a `TextBox`, typing always takes priority—single-key tool shortcuts and canvas actions never hijack text input.
+- **Native WinUI 3 rendering**: Pure WinUI 3 controls (`Canvas`, `Border`, `TextBlock`, `TextBox`, `Line`, `Path`) with Windows 11 Mica backdrop, Dark/Light theme toggle, and native `CommandBarFlyout` context menus.
+- **Local-first JSON storage**: Saves clean UTF-8 camelCase JSON files where edges reference `fromNodeId` / `toNodeId` rather than hardcoded coordinates, so connections track node moves and resizes in real time.
+- **Instant PNG export**: Copy the diagram bounds (with padding and without selection handles) directly to the clipboard (`Ctrl+Shift+C`) or export as a PNG file (`Ctrl+Shift+E`).
+
+## Quick Start
+
+### Prerequisites
+
+- Windows 10 (1809+) or Windows 11 (x64 / x86 / ARM64)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+
+### Build & Run
 
 ```powershell
-dotnet build
-dotnet run
+git clone https://github.com/kengo-mashita/zukaipad.git
+cd zukaipad
+dotnet build -p:Platform=x64
+dotnet run -p:Platform=x64
 ```
 
----
+## Keyboard Shortcuts
 
-## キーボードショートカット一覧
+### Tool Switching
 
-### ツール切替
-| キー | 動作 |
+| Key | Action |
 |---|---|
-| `V` | `Select`（選択・移動・リサイズ） |
-| `R` | `Rect`（矩形） |
-| `D` | `DB`（データベース / 円柱） |
-| `G` | `Group`（境界枠・背面コンテナ） |
-| `A` | `Arrow`（矢印接続） |
-| `L` | `Line`（線接続・矢印なし） |
-| `T` | `Text`（プレーンテキスト） |
-| `Esc` | 編集確定 → 作成/移動/リサイズのキャンセル → `Select` 復帰 → 選択解除 |
+| `V` | `Select` (select, move, resize) |
+| `R` | `Rect` (rectangle node) |
+| `D` | `DB` (database / cylinder node) |
+| `G` | `Group` (boundary frame / background container) |
+| `A` | `Arrow` (directional arrow connector) |
+| `L` | `Line` (undirected line connector) |
+| `T` | `Text` (plain-text label) |
+| `Esc` | Commit text edit → cancel create/move/resize → return to `Select` → clear selection |
 
-### 選択・編集・削除
-| キー | 動作 |
+### Selection, Editing & Deletion
+
+| Key | Action |
 |---|---|
-| `Enter` / `F2` | 選択中ノードのテキスト編集を開始（単一選択時） |
-| `Ctrl+A` | 全ノードを選択 |
-| `Ctrl+D` | 選択中ノードを複製（複数選択時は内側の接続線も複製） |
-| `Delete` | 選択中のノードまたは矢印を削除（ノード削除時は接続矢印も連鎖削除） |
+| `Enter` / `F2` | Start editing text on the selected node (single selection) |
+| `Ctrl+A` | Select all nodes |
+| `Ctrl+D` | Duplicate selected nodes (also duplicates internal edges on multi-select) |
+| `Delete` | Delete selected nodes or edges (deleting a node cascades to connected edges) |
 
-### テキスト編集中
-| キー | 動作 |
+### While Editing Text
+
+| Key | Action |
 |---|---|
-| `Enter` | 改行 |
-| `Esc` / `Ctrl+Enter` | 編集を確定して戻る |
+| `Enter` | Insert newline |
+| `Esc` / `Ctrl+Enter` | Commit edit and exit text mode |
 
-> テキスト編集中は単一キーのツール切替や `Delete`、`Ctrl+Z` / `Ctrl+Y` / `Ctrl+C` 等はテキスト入力を優先します。
+> While editing text, normal typing takes priority over single-key shortcuts (`V`, `R`, `A`, `T`, etc.), `Delete`, `Ctrl+Z` / `Ctrl+Y`, and `Ctrl+C`.
 
-### 文字サイズ（12 / 14 / 18 / 24px）・カラー
-| キー | 動作 |
+### Font Size (12 / 14 / 18 / 24 px) & Colors
+
+| Key | Action |
 |---|---|
-| `]` / `+` / `=` / `Ctrl++` | 選択中ノードの文字サイズを 1 段階大きくする |
-| `[` / `-` / `Ctrl+-` | 選択中ノードの文字サイズを 1 段階小さくする |
-| `1` 〜 `6` | 選択中ノードの色を切替（1: Default / 2: Blue / 3: Emerald / 4: Amber / 5: Purple / 6: Rose） |
+| `]` / `+` / `=` / `Ctrl++` | Increase font size of selected nodes by one step |
+| `[` / `-` / `Ctrl+-` | Decrease font size of selected nodes by one step |
+| `1` – `6` | Set color of selected nodes (`1`: Default, `2`: Blue, `3`: Emerald, `4`: Amber, `5`: Purple, `6`: Rose) |
 
-### 履歴
-| キー | 動作 |
+### History
+
+| Key | Action |
 |---|---|
-| `Ctrl+Z` | 元に戻す（Undo・最大 100 ステップ） |
-| `Ctrl+Y` / `Ctrl+Shift+Z` | やり直す（Redo） |
+| `Ctrl+Z` | Undo (up to 100 steps) |
+| `Ctrl+Y` / `Ctrl+Shift+Z` | Redo |
 
-### ファイル・出力
-| キー | 動作 |
+### File & PNG Export
+
+| Key | Action |
 |---|---|
-| `Ctrl+N` | 新規作成 |
-| `Ctrl+O` | JSON ファイルを開く |
-| `Ctrl+S` | 保存（編集中も有効） |
-| `Ctrl+Shift+S` | 名前を付けて保存 |
-| `Ctrl+Shift+C` | 図の範囲を余白付き PNG でクリップボードへコピー（選択枠・ハンドルは除外） |
-| `Ctrl+Shift+E` | 図の範囲を余白付き PNG ファイルとして保存 |
+| `Ctrl+N` | New diagram |
+| `Ctrl+O` | Open JSON file |
+| `Ctrl+S` | Save (also works while editing text) |
+| `Ctrl+Shift+S` | Save As |
+| `Ctrl+Shift+C` | Copy diagram bounds to clipboard as padded PNG (excludes selection chrome) |
+| `Ctrl+Shift+E` | Export diagram bounds as padded PNG file |
 
----
+## Mouse Interactions
 
-## マウス操作の要点
+- **`Rect` / `DB` / `Group`**: Click to place at default size, or drag to draw a custom size.
+- **`Text`**: Click to place and start typing immediately. Starts in auto-fit width (`NoWrap`); dragging the left or right handle switches to fixed-width wrapping.
+- **`Arrow` / `Line`**: Drag from node A to node B, or click A then click B. Edges dynamically follow node movement and resizing.
+- **`Select`**: Click for single selection, `Shift+Click` to toggle multi-selection, drag on empty canvas for marquee selection (`Group` nodes are selected only when fully enclosed; `Shift+Drag` adds to selection). Drag to move selected nodes together, drag handles to resize (four corners for `Rect` / `DB` / `Group`, left/right for `Text`), and double-click to edit text.
+- **Right-click (`CommandBarFlyout`)**:
+  - **Single node**: Top icon bar (`Edit Text`, `Duplicate`, `Connect Arrow`, `Connect Line`, `Delete`), inline color swatches and font-size buttons, `Convert to` (`Rect` / `DB` / `Group`, or `Auto-fit Width` for `Text`), `Bring to Front` / `Send to Back`, and `Disconnect Arrows`.
+  - **Multi-select**: `Duplicate`, `Delete`, inline colors and font sizes, `Match Width` / `Match Height` / `Match Size`, `Distribute Horizontally` / `Distribute Vertically` (3+ nodes), `Align` (left / center / right / top / middle / bottom), and `Disconnect Arrows` (also accessible from the floating multi-select bar).
+  - **Edge**: `Reverse Direction` (arrows only), `Delete`, inline `Arrow` / `Line` switch, `Select Source`, and `Select Target`.
+  - **Empty canvas**: `Add Rect`, `Add DB`, `Add Group`, `Add Text`, plus `Undo`, `Redo`, `Select All`, `Copy PNG`, and `Export PNG...`.
+- **Auto-return to `Select`**: After placing a shape, drawing an edge, or finishing a text edit, the active tool automatically returns to `Select`. Clicking empty space while editing commits the text, and empty newly created `Text` nodes are automatically removed.
 
-- **`Rect` / `DB` / `Group`**: クリックで既定サイズ配置、ドラッグで任意サイズ配置。
-- **`Text`**: クリックで配置＆そのまま入力開始。初期状態は文字幅に自動フィット（`NoWrap`）し、左右ハンドルをドラッグすると固定幅・折り返しありに切り替わります。
-- **`Arrow` / `Line`**: ノード A → B へドラッグ接続、または A をクリック → B をクリックで接続。ノード移動・リサイズにリアルタイムで追従します。
-- **`Select`**: クリックで単一選択、`Shift+クリック` で複数選択の追加・解除、空白ドラッグで矩形囲み選択（`Group` は完全に囲んだ場合のみ選択、`Shift+ドラッグ` で追加選択）。ドラッグで一括移動、単一選択時のハンドルでリサイズ（`Rect` / `DB` / `Group` は四隅、`Text` は左右）、ダブルクリックでテキスト編集。
-- **右クリック**: Windows 11 風 `CommandBarFlyout` を表示。単一ノード上では上段アイコンバー（`Edit Text` / `Duplicate` / `Connect Arrow` / `Connect Line` / `Delete`）、インラインの色ドット・文字サイズボタン、`Convert to`（`Rect`・`DB`・`Group`、または `Text` ノード時は `Auto-fit Width`）、`Bring to Front` / `Send to Back`、`Disconnect Arrows`。複数選択上では `Duplicate` / `Delete`、インライン色・文字サイズ、`Match Width` / `Match Height` / `Match Size`（選択中の最大値揃え）、`Distribute Horizontally` / `Distribute Vertically`（3 つ以上で等間隔配置）、`Align`（左・中央・右・上・上下中央・下揃え）、`Disconnect Arrows`（上部フローティングバーからも操作可能）。接続線上では `Reverse Direction`（矢印時のみ） / `Delete`、インラインの `Arrow` / `Line` 切替、`Select Source` / `Select Target`。空白キャンバス上では上段に `Add Rect` / `Add DB` / `Add Group` / `Add Text`、下段に `Undo` / `Redo` / `Select All` / `Copy PNG` / `Export PNG...`（テキスト編集中は標準のコピー／貼り付けメニュー）。
-- **配置・編集後のモード復帰**: 図形配置・矢印接続・テキスト編集の完了後は自動で `Select` モードに戻ります。テキスト編集中に空白をクリックすると編集確定のみ行われ、空のまま確定した新規 `Text` ノードは自動で削除されます。
+## Local JSON Format
 
----
+Diagrams are saved as UTF-8 camelCase JSON. Edges store node ID relationships (`fromNodeId` / `toNodeId`) rather than raw coordinates:
 
-## 保存データ形式（JSON）
+```json
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "node-gateway",
+      "kind": "Rect",
+      "x": 338,
+      "y": 274,
+      "width": 142,
+      "height": 78,
+      "text": "API Gateway\n(HTTPS)",
+      "fontSize": 14,
+      "isAutoWidth": false,
+      "color": "Blue"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "fromNodeId": "node-client",
+      "toNodeId": "node-gateway",
+      "kind": "Arrow"
+    }
+  ]
+}
+```
 
-UTF-8 / camelCase のローカル JSON で保存されます。エッジは座標を直書きせず、`fromNodeId` / `toNodeId` の接続関係のみを保持します。
+## Project Structure & Development
+
+```text
+Models/       Pure data models (DiagramDocument, DiagramNode, DiagramEdge, ToolMode, NodeColor)
+ViewModels/   MVVM state management and layout/selection logic (CommunityToolkit.Mvvm)
+Views/        WinUI 3 XAML and thin pointer/keyboard code-behind
+Services/     Local JSON serialization and PNG clipboard/file export
+```
+
+When contributing locally, enable the repository Git hooks so direct commits/pushes to `main` are guarded:
+
+```powershell
+git config core.hooksPath .githooks
+```
+
+## License
+
+[MIT](LICENSE)
